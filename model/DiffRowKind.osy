@@ -1,0 +1,5 @@
+namespace Osysharp.Diff;
+
+/// What one drawn row is: a file's header, a note under it, a hunk's head, a line (unified) or a pair of lines (split),
+/// a folded run of unchanged lines, or the "N more lines not shown" note at the cut.
+public enum DiffRowKind { File, Note, Hunk, Line, Pair, Fold, More }

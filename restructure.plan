@@ -1,0 +1,153 @@
+# restructure.plan — Osysharp.Diff
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 33 declarations: 21 given a home (0 as instance members, 0 beside their type), 0 tied, 0 with no home, 12 stay.
+# names: 21 renamed, 0 need a name, 0 keep theirs.
+
+## docs — 2 pages read, 7 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/diff-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/diff-kit.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/diff-kit.md:46
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Docs/reference/ui/diff-kit.md:13: DiffWords
+# ../../Docs/reference/ui/diff-kit.md:13: ParseDiff
+
+## homes — name, kind, home, as; why; how many references name it
+DiffChangeText          function  -> DiffFile            static              # pinned · 2 references in 2 files
+DiffCopyLine            function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffFoldKey             function  -> DiffRow             static              # pinned · 2 references in 2 files
+DiffFoldText            function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffHeaderPath          function  -> DiffFile            static              # pinned · 4 references in 1 file
+DiffNumberDigits        function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffPathOf              function  -> DiffFile            static              # pinned · 8 references in 1 file
+DiffPathOfFile          function  -> DiffFile            static              # pinned · 5 references in 2 files
+DiffRangeCount          function  -> DiffFile            static              # pinned · 2 references in 1 file
+DiffRangeStart          function  -> DiffFile            static              # pinned · 2 references in 1 file
+DiffRows                function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffRowsOfText          function  -> DiffRow             static              # pinned · 5 references in 2 files
+DiffSpansOf             function  -> DiffWordPair        static              # pinned · 2 references in 1 file
+DiffSplitRows           function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffTextLines           function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffTokens              function  -> DiffWordPair        static              # pinned · 2 references in 1 file
+DiffWithKey             function  -> DiffRow             static              # pinned · 2 references in 2 files
+DiffWordBudget          function  -> DiffRow             static              # pinned · 1 reference in 1 file
+DiffWordTokenCap        function  -> DiffWordPair        static              # pinned · 2 references in 1 file
+DiffWords               function  -> DiffWordPair        static              # pinned · 5 references in 2 files
+ParseDiff               function  -> DiffFile            static              # pinned · 5 references in 2 files
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+DiffChange              enum      -> model/DiffChange.osy    # from model/DiffFile.osy
+DiffLineKind            enum      -> model/DiffLineKind.osy  # from model/DiffFile.osy
+DiffLayout              enum      -> model/DiffLayout.osy    # from model/DiffFile.osy
+DiffRowKind             enum      -> model/DiffRowKind.osy   # from model/DiffFile.osy
+DiffSpan                class     -> model/DiffSpan.osy      # from model/DiffFile.osy
+DiffLine                class     -> model/DiffLine.osy      # from model/DiffFile.osy
+DiffHunk                class     -> model/DiffHunk.osy      # from model/DiffFile.osy
+DiffRow                 class     -> model/DiffRow.osy       # from model/DiffFile.osy
+DiffWordPair            class     -> model/DiffWordPair.osy  # from model/DiffFile.osy
+
+## stays
+DiffChange              enum      # an enum keeps its name and place (it may type a stored field)
+DiffCode                component # a type of its own
+DiffFile                class     # a class the plan gives members stays its own type
+DiffHunk                class     # kept a type of its own: your `keep` line
+DiffLayout              enum      # an enum keeps its name and place (it may type a stored field)
+DiffLine                class     # kept a type of its own: your `keep` line
+DiffLineKind            enum      # an enum keeps its name and place (it may type a stored field)
+DiffRow                 class     # a class the plan gives members stays its own type
+DiffRowKind             enum      # an enum keeps its name and place (it may type a stored field)
+DiffSpan                class     # kept a type of its own: your `keep` line
+DiffView                component # a type of its own
+DiffWordPair            class     # a class the plan gives members stays its own type
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads or a caller passes null, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+DiffCopyLine
+DiffFoldText
+DiffHeaderPath
+DiffPathOf
+DiffRangeCount
+DiffRangeStart
+DiffRows
+DiffSpansOf
+DiffSplitRows
+DiffTextLines
+DiffTokens
+DiffWordBudget
+DiffWordTokenCap
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+DiffCode                # drawn only by DiffView
+
+## pins
+pin DiffChangeText -> DiffFile
+pin DiffCopyLine -> DiffRow
+pin DiffFoldKey -> DiffRow
+pin DiffFoldText -> DiffRow
+pin DiffHeaderPath -> DiffFile
+pin DiffNumberDigits -> DiffRow
+pin DiffPathOf -> DiffFile
+pin DiffPathOfFile -> DiffFile
+pin DiffRangeCount -> DiffFile
+pin DiffRangeStart -> DiffFile
+pin DiffRows -> DiffRow
+pin DiffRowsOfText -> DiffRow
+pin DiffSpansOf -> DiffWordPair
+pin DiffSplitRows -> DiffRow
+pin DiffTextLines -> DiffRow
+pin DiffTokens -> DiffWordPair
+pin DiffWithKey -> DiffRow
+pin DiffWordBudget -> DiffRow
+pin DiffWordTokenCap -> DiffWordPair
+pin DiffWords -> DiffWordPair
+pin ParseDiff -> DiffFile
+keep DiffHunk
+keep DiffLine
+keep DiffSpan
+private DiffCopyLine
+private DiffFoldText
+private DiffHeaderPath
+private DiffPathOf
+private DiffRangeCount
+private DiffRangeStart
+private DiffSpansOf
+private DiffTextLines
+private DiffTokens
+private DiffWordTokenCap
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+DiffChangeText          DiffFile.ChangeText            DiffFile.ChangeText
+DiffCopyLine            DiffRow.CopyLine               DiffRow.CopyLine
+DiffFoldKey             DiffRow.FoldKey                DiffRow.FoldKey
+DiffFoldText            DiffRow.FoldText               DiffRow.FoldText
+DiffHeaderPath          DiffFile.HeaderPath            DiffFile.HeaderPath
+DiffNumberDigits        DiffRow.NumberDigits           DiffRow.NumberDigits
+DiffPathOf              DiffFile.PathOf                DiffFile.PathOf
+DiffPathOfFile          DiffFile.PathOfFile            DiffFile.PathShown             # yours
+DiffRangeCount          DiffFile.RangeCount            DiffFile.RangeCount
+DiffRangeStart          DiffFile.RangeStart            DiffFile.RangeStart
+DiffRows                DiffRow.DiffRows               DiffRow.OfFiles                # needs a name: empty; yours
+DiffRowsOfText          DiffRow.OfText                 DiffRow.OfPatch                # yours
+DiffSpansOf             DiffWordPair.SpansOf           DiffWordPair.SpansOf
+DiffSplitRows           DiffRow.SplitRows              DiffRow.Split                  # yours
+DiffTextLines           DiffRow.TextLines              DiffRow.TextLines
+DiffTokens              DiffWordPair.DiffTokens        DiffWordPair.Tokens            # needs a name: one word (candidate `Tokens`); yours
+DiffWithKey             DiffRow.WithKey                DiffRow.Opened                 # yours
+DiffWordBudget          DiffRow.WordBudget             DiffRow.WordBudget
+DiffWordTokenCap        DiffWordPair.TokenCap          DiffWordPair.TokenCap
+DiffWords               DiffWordPair.DiffWords         DiffWordPair.Compare           # needs a name: one word (candidate `Words`); yours
+ParseDiff               DiffFile.ParseDiff             DiffFile.Parse                 # yours

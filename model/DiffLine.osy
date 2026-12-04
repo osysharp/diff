@@ -1,0 +1,13 @@
+namespace Osysharp.Diff;
+
+/// One line of a hunk. `Old` and `New` are its line numbers on each side, 0 where it has none. `Spans` is the text cut
+/// into changed and unchanged runs when the line was paired with one on the other side; empty means draw `Text` whole.
+public class DiffLine {
+  public DiffLineKind Kind = DiffLineKind.Context;
+  public int Old = 0;
+  public int New = 0;
+  public string Text = "";
+  public bool NoNewline = false;
+  public List<DiffSpan> Spans = new List<DiffSpan>();
+  public bool WordsSkipped = false;
+}

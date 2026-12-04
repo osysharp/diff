@@ -1,0 +1,4 @@
+namespace Osysharp.Diff;
+
+/// One column (old and new interleaved) or two (old on the left, new on the right).
+public enum DiffLayout { Unified, Split }

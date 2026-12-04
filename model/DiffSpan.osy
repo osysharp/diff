@@ -1,0 +1,7 @@
+namespace Osysharp.Diff;
+
+/// A run of a changed line's text: `Changed` when it is a word that differs from the line it is paired with.
+public class DiffSpan {
+  public string Text = "";
+  public bool Changed = false;
+}

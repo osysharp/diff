@@ -1,0 +1,4 @@
+namespace Osysharp.Diff;
+
+/// What happened to a file.
+public enum DiffChange { Modified, Added, Deleted, Renamed, Copied }

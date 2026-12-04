@@ -3,6 +3,6 @@
 app DiffKitTests {
   model "model/**/*.osy";
   tests "**/*.test.osy";
-  use Osysharp.Diff@1;
+  use Osysharp.Diff@2;
   use Osysharp.Ui;
 }

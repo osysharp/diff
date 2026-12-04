@@ -11,7 +11,7 @@ Plain Osy#: no capability, no network, no JavaScript bundle. Every line is drawn
 
 ```osy
 app Review {
-  use Osysharp.Diff@1;
+  use Osysharp.Diff@2;
   use Osysharp.Ui;
   model "model/**/*.osy";
 }
@@ -25,7 +25,7 @@ DiffView(change.Patch, oldText: before, newText: after);             // every fo
 DiffView(change.Patch, layout: DiffLayout.Split);                    // old left, new right
 DiffView(change.Patch, maxLines: 5000, label: "Changes to " + path); // draw more; name it for a test's within:
 
-var files = ParseDiff(change.Patch);                                 // or read it as data
+var files = DiffFile.Parse(change.Patch);                            // or read it as data
 ```
 
 | Parameter | Default | What it does |
@@ -65,10 +65,10 @@ using Osysharp.Diff;
 
 [Test]
 void a_git_diff_of_several_files_is_read_file_by_file() {
-  var files = ParseDiff(MultiFilePatch());
+  var files = DiffFile.Parse(MultiFilePatch());
   Assert.Equal(4, files.Count);
 
-  Assert.Equal("src/app.txt", DiffPathOfFile(files[0]));
+  Assert.Equal("src/app.txt", DiffFile.PathShown(files[0]));
   Assert.Equal(DiffChange.Modified, files[0].Change);
   Assert.Equal(1, files[0].Hunks.Count);
   Assert.Equal("section one", files[0].Hunks[0].Section);
@@ -89,7 +89,7 @@ void a_git_diff_of_several_files_is_read_file_by_file() {
   Assert.Equal(3, lines[3].New);
 
   Assert.Equal(DiffChange.Deleted, files[3].Change);
-  Assert.Equal("gone.txt", DiffPathOfFile(files[3]));
+  Assert.Equal("gone.txt", DiffFile.PathShown(files[3]));
   Assert.Equal(1, files[3].Removed);
 }
 ```
@@ -101,11 +101,11 @@ using Osysharp.Diff;
 
 [Test]
 void a_rename_keeps_both_paths_and_a_missing_final_newline_is_on_its_line() {
-  var f = ParseDiff(MultiFilePatch())[1];
+  var f = DiffFile.Parse(MultiFilePatch())[1];
   Assert.Equal(DiffChange.Renamed, f.Change);
   Assert.Equal("old/name.txt", f.OldPath);
   Assert.Equal("new/name.txt", f.NewPath);
-  Assert.Equal("renamed from old/name.txt", DiffChangeText(f));
+  Assert.Equal("renamed from old/name.txt", DiffFile.ChangeText(f));
   var lines = f.Hunks[0].Lines;
   Assert.Equal(3, lines.Count);
   Assert.False(lines[0].NoNewline);
@@ -123,10 +123,10 @@ using Osysharp.Diff;
 
 [Test]
 void a_binary_file_is_a_note_and_never_its_bytes() {
-  var f = ParseDiff(MultiFilePatch())[2];
+  var f = DiffFile.Parse(MultiFilePatch())[2];
   Assert.True(f.Binary);
   Assert.Equal(DiffChange.Added, f.Change);
-  Assert.Equal("assets/logo.png", DiffPathOfFile(f));
+  Assert.Equal("assets/logo.png", DiffFile.PathShown(f));
   Assert.Equal(0, f.Hunks.Count);
   Assert.Equal("Binary file: its contents are not shown.", f.Notes[0]);
   var notes = Kind(RowsOf(MultiFilePatch(), new List<string>(), 1000), DiffRowKind.Note);

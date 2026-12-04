@@ -1,0 +1,12 @@
+namespace Osysharp.Diff;
+
+/// One `@@ -a,b +c,d @@ section` hunk and its lines.
+public class DiffHunk {
+  public int OldStart = 0;
+  public int OldCount = 0;
+  public int NewStart = 0;
+  public int NewCount = 0;
+  public string Head = "";
+  public string Section = "";
+  public List<DiffLine> Lines = new List<DiffLine>();
+}

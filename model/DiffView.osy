@@ -23,11 +23,11 @@ component DiffView(string patch, DiffLayout layout = DiffLayout.Unified, string 
                    int maxLines = 1000, int wordLimit = 500, string label = "Diff") {
   List<string> open = new List<string>();
 
-  live var rows = DiffRowsOfText(patch, oldText, newText, open, maxLines, wordLimit, layout);
-  live var digits = DiffNumberDigits(rows);
+  live var rows = DiffRow.OfPatch(patch, oldText, newText, open, maxLines, wordLimit, layout);
+  live var digits = DiffRow.NumberDigits(rows);
 
   action Expand(string key) {
-    open = DiffWithKey(open, key);
+    open = DiffRow.Opened(open, key);
   }
 
   string NumberCol() => (digits + 2) + "ch";
@@ -122,7 +122,7 @@ component DiffView(string patch, DiffLayout layout = DiffLayout.Unified, string 
 /// One line's text: whole, or in runs with the changed words marked — and a quiet note when the file has no newline
 /// after it. Always plain text.
 [Composable]
-component DiffCode(DiffLine line) {
+internal component DiffCode(DiffLine line) {
   render {
     Box(whiteSpace: WhiteSpace.Pre, pr: 3) {
       if (line.Spans.Count == 0) {

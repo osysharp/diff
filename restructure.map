@@ -1,0 +1,23 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.Diff.DiffChangeText -> Osysharp.Diff.DiffFile.ChangeText
+Osysharp.Diff.DiffCopyLine -> Osysharp.Diff.DiffRow.CopyLine
+Osysharp.Diff.DiffFoldKey -> Osysharp.Diff.DiffRow.FoldKey
+Osysharp.Diff.DiffFoldText -> Osysharp.Diff.DiffRow.FoldText
+Osysharp.Diff.DiffHeaderPath -> Osysharp.Diff.DiffFile.HeaderPath
+Osysharp.Diff.DiffNumberDigits -> Osysharp.Diff.DiffRow.NumberDigits
+Osysharp.Diff.DiffPathOf -> Osysharp.Diff.DiffFile.PathOf
+Osysharp.Diff.DiffPathOfFile -> Osysharp.Diff.DiffFile.PathShown
+Osysharp.Diff.DiffRangeCount -> Osysharp.Diff.DiffFile.RangeCount
+Osysharp.Diff.DiffRangeStart -> Osysharp.Diff.DiffFile.RangeStart
+Osysharp.Diff.DiffRows -> Osysharp.Diff.DiffRow.OfFiles
+Osysharp.Diff.DiffRowsOfText -> Osysharp.Diff.DiffRow.OfPatch
+Osysharp.Diff.DiffSpansOf -> Osysharp.Diff.DiffWordPair.SpansOf
+Osysharp.Diff.DiffSplitRows -> Osysharp.Diff.DiffRow.Split
+Osysharp.Diff.DiffTextLines -> Osysharp.Diff.DiffRow.TextLines
+Osysharp.Diff.DiffTokens -> Osysharp.Diff.DiffWordPair.Tokens
+Osysharp.Diff.DiffWithKey -> Osysharp.Diff.DiffRow.Opened
+Osysharp.Diff.DiffWordBudget -> Osysharp.Diff.DiffRow.WordBudget
+Osysharp.Diff.DiffWordTokenCap -> Osysharp.Diff.DiffWordPair.TokenCap
+Osysharp.Diff.DiffWords -> Osysharp.Diff.DiffWordPair.Compare
+Osysharp.Diff.ParseDiff -> Osysharp.Diff.DiffFile.Parse

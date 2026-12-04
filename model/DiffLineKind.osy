@@ -1,0 +1,4 @@
+namespace Osysharp.Diff;
+
+/// Which side a line of a hunk is on.
+public enum DiffLineKind { Context, Added, Removed }

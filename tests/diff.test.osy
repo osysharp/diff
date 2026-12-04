@@ -3,16 +3,16 @@
 using Osysharp.Diff;
 
 List<DiffRow> RowsOf(string patch, List<string> open, int maxLines) =>
-  DiffRowsOfText(patch, "", "", open, maxLines, 500, DiffLayout.Unified);
+  DiffRow.OfPatch(patch, "", "", open, maxLines, 500, DiffLayout.Unified);
 
 List<DiffRow> Kind(List<DiffRow> rows, DiffRowKind kind) => rows.Where(r => r.Kind == kind).ToList();
 
 [Test]
 void a_git_diff_of_several_files_is_read_file_by_file() {
-  var files = ParseDiff(MultiFilePatch());
+  var files = DiffFile.Parse(MultiFilePatch());
   Assert.Equal(4, files.Count);
 
-  Assert.Equal("src/app.txt", DiffPathOfFile(files[0]));
+  Assert.Equal("src/app.txt", DiffFile.PathShown(files[0]));
   Assert.Equal(DiffChange.Modified, files[0].Change);
   Assert.Equal(1, files[0].Hunks.Count);
   Assert.Equal("section one", files[0].Hunks[0].Section);
@@ -33,17 +33,17 @@ void a_git_diff_of_several_files_is_read_file_by_file() {
   Assert.Equal(3, lines[3].New);
 
   Assert.Equal(DiffChange.Deleted, files[3].Change);
-  Assert.Equal("gone.txt", DiffPathOfFile(files[3]));
+  Assert.Equal("gone.txt", DiffFile.PathShown(files[3]));
   Assert.Equal(1, files[3].Removed);
 }
 
 [Test]
 void a_rename_keeps_both_paths_and_a_missing_final_newline_is_on_its_line() {
-  var f = ParseDiff(MultiFilePatch())[1];
+  var f = DiffFile.Parse(MultiFilePatch())[1];
   Assert.Equal(DiffChange.Renamed, f.Change);
   Assert.Equal("old/name.txt", f.OldPath);
   Assert.Equal("new/name.txt", f.NewPath);
-  Assert.Equal("renamed from old/name.txt", DiffChangeText(f));
+  Assert.Equal("renamed from old/name.txt", DiffFile.ChangeText(f));
   var lines = f.Hunks[0].Lines;
   Assert.Equal(3, lines.Count);
   Assert.False(lines[0].NoNewline);
@@ -55,10 +55,10 @@ void a_rename_keeps_both_paths_and_a_missing_final_newline_is_on_its_line() {
 
 [Test]
 void a_binary_file_is_a_note_and_never_its_bytes() {
-  var f = ParseDiff(MultiFilePatch())[2];
+  var f = DiffFile.Parse(MultiFilePatch())[2];
   Assert.True(f.Binary);
   Assert.Equal(DiffChange.Added, f.Change);
-  Assert.Equal("assets/logo.png", DiffPathOfFile(f));
+  Assert.Equal("assets/logo.png", DiffFile.PathShown(f));
   Assert.Equal(0, f.Hunks.Count);
   Assert.Equal("Binary file: its contents are not shown.", f.Notes[0]);
   var notes = Kind(RowsOf(MultiFilePatch(), new List<string>(), 1000), DiffRowKind.Note);
@@ -67,7 +67,7 @@ void a_binary_file_is_a_note_and_never_its_bytes() {
 
 [Test]
 void a_hunk_ends_when_its_counts_are_used_not_at_a_line_that_looks_like_a_header() {
-  var files = ParseDiff(HeaderLookalikePatch());
+  var files = DiffFile.Parse(HeaderLookalikePatch());
   Assert.Equal(1, files.Count);
   Assert.Equal("q.sql", files[0].NewPath);
   var lines = files[0].Hunks[0].Lines;
@@ -91,7 +91,7 @@ void the_unchanged_runs_between_hunks_fold_to_a_count_and_open_only_with_the_who
   Assert.False(folds[1].CanExpand);
 
   // With it: the run after the last hunk is folded too, and each can be opened.
-  var whole = Kind(DiffRowsOfText(TwentyPatch(), TwentyOld(), TwentyNew(), new List<string>(), 1000, 500, DiffLayout.Unified), DiffRowKind.Fold);
+  var whole = Kind(DiffRow.OfPatch(TwentyPatch(), TwentyOld(), TwentyNew(), new List<string>(), 1000, 500, DiffLayout.Unified), DiffRowKind.Fold);
   Assert.Equal(3, whole.Count);
   Assert.Equal("2 unchanged lines", whole[2].Text);
   Assert.True(whole.All(f => f.CanExpand));
@@ -99,8 +99,8 @@ void the_unchanged_runs_between_hunks_fold_to_a_count_and_open_only_with_the_who
 
 [Test]
 void opening_a_fold_draws_the_lines_it_hid_with_both_numbers() {
-  var open = DiffWithKey(new List<string>(), DiffFoldKey(0, 1));
-  var rows = DiffRowsOfText(TwentyPatch(), TwentyOld(), TwentyNew(), open, 1000, 500, DiffLayout.Unified);
+  var open = DiffRow.Opened(new List<string>(), DiffRow.FoldKey(0, 1));
+  var rows = DiffRow.OfPatch(TwentyPatch(), TwentyOld(), TwentyNew(), open, 1000, 500, DiffLayout.Unified);
   Assert.Equal(2, Kind(rows, DiffRowKind.Fold).Count);
   var nine = rows.Where(r => r.Kind == DiffRowKind.Line && r.Line.Text == "line 9").ToList();
   Assert.Equal(1, nine.Count);
@@ -112,7 +112,7 @@ void opening_a_fold_draws_the_lines_it_hid_with_both_numbers() {
 
 [Test]
 void the_changed_words_of_a_paired_line_are_marked_and_the_rest_is_not() {
-  var w = DiffWords("let total = price + tax;", "let total = price + vat;", 500);
+  var w = DiffWordPair.Compare("let total = price + tax;", "let total = price + vat;", 500);
   Assert.False(w.Skipped);
   var oldChanged = w.Old.Where(s => s.Changed).ToList();
   var newChanged = w.New.Where(s => s.Changed).ToList();
@@ -128,7 +128,7 @@ void the_changed_words_of_a_paired_line_are_marked_and_the_rest_is_not() {
   Assert.Equal("vat", lines[2].Line.Spans.Single(s => s.Changed).Text);
 
   // Nothing but spaces in common: no marks — the whole line changed.
-  Assert.Equal(0, DiffWords("alpha beta", "gamma delta", 500).New.Count);
+  Assert.Equal(0, DiffWordPair.Compare("alpha beta", "gamma delta", 500).New.Count);
 }
 
 [Test]
@@ -137,11 +137,11 @@ void the_word_comparison_is_bounded_and_says_when_it_was_skipped() {
   for (var i = 0; i < 100; i++) { longOld = longOld + "word" + i + " "; }
   var longNew = longOld + "more";
   Assert.True(longOld.Length > 500);
-  Assert.True(DiffWords(longOld, longNew, 500).Skipped);
+  Assert.True(DiffWordPair.Compare(longOld, longNew, 500).Skipped);
   // Under the character limit but over the word cap: skipped too.
   var commas = "";
   for (var i = 0; i < 150; i++) { commas = commas + ",;"; }
-  Assert.True(DiffWords(commas, commas + "x", 500).Skipped);
+  Assert.True(DiffWordPair.Compare(commas, commas + "x", 500).Skipped);
 
   var patch = "@@ -1 +1 @@\n-" + longOld + "\n+" + longNew + "\n";
   var rows = RowsOf(patch, new List<string>(), 1000);
@@ -188,7 +188,7 @@ void a_hostile_hunk_head_neither_allocates_nor_invents_lines() {
 
 [Test]
 void the_split_view_sets_each_removed_line_opposite_the_added_one() {
-  var rows = DiffRowsOfText(ReplacePatch(), "", "", new List<string>(), 1000, 500, DiffLayout.Split);
+  var rows = DiffRow.OfPatch(ReplacePatch(), "", "", new List<string>(), 1000, 500, DiffLayout.Split);
   var pairs = Kind(rows, DiffRowKind.Pair);
   Assert.Equal(5, pairs.Count);
   Assert.Equal("start", pairs[0].Line.Text);
